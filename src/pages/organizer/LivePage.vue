@@ -190,7 +190,7 @@
         </q-tabs>
 
         <!-- ======================= COURTS ======================= -->
-        <div v-if="tab === 'courts'">
+        <div v-if="tab === 'courts'" class="courts-tab">
           <q-btn
             v-if="!readOnly && openCourtCount > 0 && playStore.queue.length >= 4"
             class="full-width q-mb-md"
@@ -372,7 +372,7 @@
           />
 
           <!-- Recent results (undo entry point) -->
-          <div v-if="playStore.recentMatches.length" class="tab-narrow">
+          <template v-if="playStore.recentMatches.length">
             <span class="section-label">Recent results</span>
             <div class="play-card">
               <div
@@ -400,7 +400,7 @@
                 </q-btn>
               </div>
             </div>
-          </div>
+          </template>
         </div>
 
         <!-- ======================= QUEUE ======================= -->
@@ -2716,6 +2716,13 @@ onBeforeUnmount(() => {
 }
 @media (min-width: 1100px) {
   .courts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Recent results under the courts: same readable width as the other tabs. */
+.courts-tab > .section-label,
+.courts-tab > .play-card {
+  max-width: 728px;
+  margin-left: auto;
+  margin-right: auto;
 }
 /* Cards in a row share a height; their buttons line up at the bottom. */
 .courts-grid > .court-card {
