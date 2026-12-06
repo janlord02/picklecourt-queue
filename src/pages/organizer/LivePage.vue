@@ -372,7 +372,7 @@
             <span class="section-label">Recent results</span>
             <div class="play-card">
               <div
-                v-for="match in playStore.recentMatches.slice(0, 5)"
+                v-for="match in shownRecentMatches"
                 :key="match.id"
                 class="list-row"
               >
@@ -395,6 +395,15 @@
                   <q-tooltip>Edit result</q-tooltip>
                 </q-btn>
               </div>
+              <button
+                v-if="playStore.recentMatches.length > RECENT_RESULTS_LIMIT"
+                type="button"
+                class="show-all-link"
+                @click="showAllResults = !showAllResults"
+              >
+                {{ showAllResults ? 'Show less' : `Show all (${playStore.recentMatches.length})` }}
+                <q-icon :name="showAllResults ? 'eva-chevron-up-outline' : 'eva-chevron-down-outline'" size="16px" />
+              </button>
             </div>
           </template>
         </div>
@@ -1313,6 +1322,12 @@ const router = useRouter()
 const playStore = usePlaySessionStore()
 
 const tab = ref('courts')
+// Courts tab → Recent results: the latest 5, or all of them after "Show all".
+const RECENT_RESULTS_LIMIT = 5
+const showAllResults = ref(false)
+const shownRecentMatches = computed(() => (showAllResults.value
+  ? playStore.recentMatches
+  : playStore.recentMatches.slice(0, RECENT_RESULTS_LIMIT)))
 const shareOpen = ref(false)
 // The invite sheet pulls in the QR encoder — fetch it the first time it's
 // opened, not with the console.
@@ -2693,6 +2708,24 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.show-all-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  background: none;
+  color: var(--q-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (hover: hover) { .show-all-link:hover { text-decoration: underline; } }
+
 /* Smart queue: heading above each planned game ("Next game", "Game 2", …). */
 .queue-game-head {
   padding: 10px 2px 4px;
