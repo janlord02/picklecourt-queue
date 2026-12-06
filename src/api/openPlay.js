@@ -105,10 +105,17 @@ export const setPlayerGroup = (sessionId, playerId, groupId) =>
 
 // Partner lock: pass a partner id to link the pair (engine keeps them on the
 // same team), or null to break the lock. No state transition involved.
-export const setLockedPartner = (sessionId, playerId, partnerId) =>
+// `extra` rides along, e.g. { leaderboard_hidden: true } when unlocking a
+// pair (the backend applies it to both partners).
+export const setLockedPartner = (sessionId, playerId, partnerId, extra = {}) =>
   api
-    .patch(`/play/sessions/${sessionId}/players/${playerId}`, { locked_partner_id: partnerId })
+    .patch(`/play/sessions/${sessionId}/players/${playerId}`, { locked_partner_id: partnerId, ...extra })
     .then(unwrap)
+
+// Leave a player off the leaderboard (or put them back). They still queue
+// and play; only the ranking skips them.
+export const setLeaderboardHidden = (sessionId, playerId, hidden) =>
+  api.patch(`/play/sessions/${sessionId}/players/${playerId}`, { leaderboard_hidden: !!hidden }).then(unwrap)
 
 // Rename a GUEST player (organizer-only; the backend rejects renaming a
 // registered user, whose name comes from their account). No state transition.

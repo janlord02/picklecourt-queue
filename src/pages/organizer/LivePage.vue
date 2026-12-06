@@ -523,6 +523,7 @@
                   {{ player.display_name }}
                   <span v-if="player.is_guest" class="text-caption text-grey-6">guest</span>
                   <span v-if="player.paid === false" class="unpaid-tag q-ml-xs">Unpaid</span>
+                  <span v-if="player.leaderboard_hidden" class="unranked-tag q-ml-xs">Not ranked</span>
                 </div>
                 <div class="text-caption text-grey-7 tnum">
                   {{ player.wins }}–{{ player.losses }} ·
@@ -1267,6 +1268,7 @@ import {
   scoreMatch,
   amendMatch,
   setLockedPartner,
+  setLeaderboardHidden,
   createGroup,
   updateGroup,
   deleteGroup,
@@ -2527,11 +2529,50 @@ async function onPlayerAction({ player, action, extra }) {
     return
   }
   if (action === 'unlock_partner') {
+    const partner = playerById(player.locked_partner_id)
+    const together = Number(player.games_with_partner || 0)
+    const unlock = async (extra = {}) => {
+      try {
+        await setLockedPartner(sessionId, player.id, null, extra)
+        await refresh()
+        if ('leaderboard_hidden' in extra) {
+          $q.notify({ message: extra.leaderboard_hidden ? 'Unlocked · kept off the leaderboard' : 'Unlocked · on the leaderboard', color: 'positive' })
+        }
+      } catch (e) {
+        notifyError(e, 'Could not unlock the partner')
+      }
+    }
+    // Pair already played together and pairs aren't ranked: ask whether
+    // their wins as a pair should now count on the leaderboard.
+    if (together > 0 && !playStore.session?.settings?.rank_locked_pairs) {
+      const names = `${player.display_name} & ${partner?.display_name || 'partner'}`
+      $q.dialog({
+        title: 'Unlock partners',
+        message: `${names} played ${together} ${together === 1 ? 'game' : 'games'} as a pair. Should they be ranked on the leaderboard now that they play on their own?`,
+        options: {
+          type: 'radio',
+          model: 'hide',
+          items: [
+            { label: 'Keep off the leaderboard — their pair wins don’t push them up', value: 'hide' },
+            { label: 'Rank them — all their games count', value: 'rank' },
+          ],
+        },
+        cancel: true,
+        ok: { label: 'Unlock', unelevated: true, color: 'primary' },
+      }).onOk((choice) => unlock({ leaderboard_hidden: choice === 'hide' }))
+      return
+    }
+    await unlock()
+    return
+  }
+  if (action === 'leaderboard_hide' || action === 'leaderboard_show') {
+    const hide = action === 'leaderboard_hide'
     try {
-      await setLockedPartner(sessionId, player.id, null)
+      await setLeaderboardHidden(sessionId, player.id, hide)
       await refresh()
+      $q.notify({ message: `${player.display_name} ${hide ? 'left off' : 'back on'} the leaderboard`, color: 'positive' })
     } catch (e) {
-      notifyError(e, 'Could not unlock the partner')
+      notifyError(e, 'Could not update the leaderboard')
     }
     return
   }
@@ -2811,6 +2852,16 @@ onBeforeUnmount(() => {
   background: #fbfee8;
 }
 
+.unranked-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
 .unpaid-tag {
   display: inline-block;
   padding: 1px 7px;

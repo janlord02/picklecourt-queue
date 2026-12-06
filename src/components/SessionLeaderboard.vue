@@ -74,6 +74,19 @@
         </div>
       </div>
 
+      <!-- Left off the leaderboard by the organizer (e.g. a pair that split up). -->
+      <div v-if="hidden.length" class="lb-unranked">
+        <div class="lb-unranked-head">
+          <q-icon name="eva-eye-off-outline" size="15px" />
+          Left off the leaderboard · not ranked
+        </div>
+        <div v-for="p in hidden" :key="p.key" class="lb-unranked-row">
+          <span class="col">{{ p.names }}</span>
+          <GroupChip v-if="p.play_group_id" :group="groupsById.get(p.play_group_id)" class="q-mr-sm" />
+          <span class="record tnum">{{ p.wins }}–{{ p.losses }}</span>
+        </div>
+      </div>
+
       <!-- Played, then left (checked out / injured / no-show): not winners. -->
       <div v-if="left.length" class="lb-unranked">
         <div class="lb-unranked-head">
@@ -93,7 +106,7 @@
 <script setup>
 import { computed } from 'vue'
 import GroupChip from 'src/components/GroupChip.vue'
-import { standingsSections, podiumOf, unrankedPairs, gamesLabel, playerCount } from 'src/utils/standings'
+import { standingsSections, podiumOf, unrankedPairs, hiddenPlayers, gamesLabel, playerCount } from 'src/utils/standings'
 import { formatMinutes } from 'src/utils/format'
 
 const props = defineProps({
@@ -114,6 +127,7 @@ const sections = computed(() => standingsSections(props.leaderboard, [...props.g
 const grouped = computed(() => sections.value.length > 1 || !!sections.value[0]?.group || !!sections.value[0]?.ungrouped)
 const restOf = (rows) => rows.slice(podiumOf(rows) ? 3 : 0)
 const pairs = computed(() => unrankedPairs(props.unranked))
+const hidden = computed(() => hiddenPlayers(props.unranked))
 // A team row is "mine" when either partner is the viewer.
 const isMine = (row) => props.highlightPlayerId != null && (row.member_ids || [row.player_id]).includes(props.highlightPlayerId)
 
