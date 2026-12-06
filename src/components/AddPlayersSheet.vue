@@ -138,7 +138,7 @@
                 <span class="history-row__main">
                   <span class="history-row__name">{{ p.display_name }}</span>
                   <span class="history-row__meta">
-                    <template v-if="p.rating">{{ p.rating.toFixed(1) }} · </template>{{ p.sessions_count }} {{ p.sessions_count === 1 ? 'session' : 'sessions' }}<template v-if="p.last_played_at"> · last {{ shortDate(p.last_played_at) }}</template>
+                    <template v-if="p.rating">{{ formatRating(p.rating) }} · </template>{{ p.sessions_count }} {{ p.sessions_count === 1 ? 'session' : 'sessions' }}<template v-if="p.last_played_at"> · last {{ shortDate(p.last_played_at) }}</template>
                   </span>
                 </span>
                 <span v-if="p.in_session" class="history-row__tag">In session</span>
@@ -177,7 +177,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import { addPlayer, bulkAddPlayers, getPlayerHistory } from 'src/api/openPlay'
-import { RATING_OPTIONS } from 'src/utils/ratings'
+import { RATING_OPTIONS, formatRating } from 'src/utils/ratings'
 import { haptic } from 'src/utils/native'
 
 const props = defineProps({

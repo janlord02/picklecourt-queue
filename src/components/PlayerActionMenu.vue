@@ -34,6 +34,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { formatRating } from 'src/utils/ratings'
 
 const props = defineProps({
   // Session has court-segregation groups → offer "Set group…".
@@ -94,7 +95,7 @@ const options = computed(() => {
     action: 'edit_rating',
     label: 'Edit skill level',
     icon: 'eva-bar-chart-outline',
-    caption: props.player?.rating ? `Now ${Number(props.player.rating).toFixed(1)}` : 'Unrated',
+    caption: props.player?.rating ? `Now ${formatRating(props.player.rating)}` : 'Unrated',
   })
 
   // Court segregation group (handled by the page).
