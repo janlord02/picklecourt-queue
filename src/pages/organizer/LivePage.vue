@@ -2697,41 +2697,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.live-page {
-  max-width: 1240px;
-}
-/* Lists (queue, players, board, recent results) stay a readable width. */
-.tab-narrow {
-  max-width: 728px;
-  margin: 0 auto;
-}
-.courts-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  margin-bottom: 16px;
-}
-@media (min-width: 700px) {
-  .courts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1100px) {
-  .courts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-/* Recent results under the courts: same readable width as the other tabs. */
-.courts-tab > .section-label,
-.courts-tab > .play-card {
-  max-width: 728px;
-  margin-left: auto;
-  margin-right: auto;
-}
-/* Cards in a row share a height; their buttons line up at the bottom. */
-.courts-grid > .court-card {
-  display: flex;
-  flex-direction: column;
-}
-.courts-grid > .court-card > .court-card-actions {
-  margin-top: auto;
-}
 /* Smart queue: heading above each planned game ("Next game", "Game 2", …). */
 .queue-game-head {
   padding: 10px 2px 4px;
@@ -2898,5 +2863,42 @@ onBeforeUnmount(() => {
 .fairness-list li {
   font-size: 13px;
   margin-bottom: 4px;
+}
+
+/* Courts tab grid (1 / 2 / 3 per row) and the wider page. */
+.live-page {
+  max-width: 1240px;
+}
+/* Lists (queue, players, board, recent results) stay a readable width. */
+.tab-narrow {
+  max-width: 728px;
+  margin: 0 auto;
+}
+.courts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (min-width: 700px) {
+  .courts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .courts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Recent results under the courts: same readable width as the other tabs. */
+.courts-tab > .section-label,
+.courts-tab > .play-card {
+  max-width: 728px;
+  margin-left: auto;
+  margin-right: auto;
+}
+/* Cards in a row share a height; their buttons line up at the bottom. */
+.courts-grid > .court-card {
+  display: flex;
+  flex-direction: column;
+}
+.courts-grid > .court-card > .court-card-actions {
+  margin-top: auto;
 }
 </style>
