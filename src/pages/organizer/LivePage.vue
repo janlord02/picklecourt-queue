@@ -1,7 +1,7 @@
 <template>
   <q-page>
     <q-pull-to-refresh no-mouse color="primary" :disable="!playStore.session" @refresh="onPull">
-    <div class="app-page app-page--console" style="max-width: 760px">
+    <div class="app-page app-page--console live-page">
       <div v-if="playStore.loading && !playStore.session" aria-busy="true">
         <div class="row items-center q-mb-md" style="gap: 8px">
           <q-skeleton type="text" width="40%" />
@@ -203,7 +203,9 @@
             @click="fillOpenCourts"
           />
 
-          <div v-for="{ court, match, menu } in courtRows" :key="court.id" class="court-card q-mb-md">
+          <!-- 1 court per row on phones, 2 on tablets, 3 on wide screens. -->
+          <div class="courts-grid">
+          <div v-for="{ court, match, menu } in courtRows" :key="court.id" class="court-card">
             <div class="court-card-head">
               <span class="text-subtitle1 text-weight-bold">{{ court.label }}</span>
               <GroupChip v-if="court.play_group_id" :group="groupById(court.play_group_id)" size="md" />
@@ -356,6 +358,8 @@
             </div>
           </div>
 
+          </div>
+
           <q-btn
             v-if="!readOnly"
             class="full-width q-mb-md"
@@ -368,7 +372,7 @@
           />
 
           <!-- Recent results (undo entry point) -->
-          <template v-if="playStore.recentMatches.length">
+          <div v-if="playStore.recentMatches.length" class="tab-narrow">
             <span class="section-label">Recent results</span>
             <div class="play-card">
               <div
@@ -396,11 +400,11 @@
                 </q-btn>
               </div>
             </div>
-          </template>
+          </div>
         </div>
 
         <!-- ======================= QUEUE ======================= -->
-        <div v-if="tab === 'queue'">
+        <div v-if="tab === 'queue'" class="tab-narrow">
           <div v-if="!playStore.queue.length" class="play-card empty-state">
             <span class="empty-state-icon"><q-icon name="eva-people-outline" size="28px" /></span>
             <div class="empty-state-title">Nobody is waiting</div>
@@ -473,7 +477,7 @@
         </div>
 
         <!-- ======================= PLAYERS ======================= -->
-        <div v-if="tab === 'players'">
+        <div v-if="tab === 'players'" class="tab-narrow">
           <q-btn
             v-if="!readOnly"
             class="full-width q-mb-md"
@@ -544,7 +548,7 @@
         </div>
 
         <!-- ======================= LEADERBOARD ======================= -->
-        <div v-if="tab === 'leaderboard'">
+        <div v-if="tab === 'leaderboard'" class="tab-narrow">
           <SessionLeaderboard
             :leaderboard="playStore.leaderboard"
             :unranked="playStore.leaderboardUnranked"
@@ -2693,6 +2697,34 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.live-page {
+  max-width: 1240px;
+}
+/* Lists (queue, players, board, recent results) stay a readable width. */
+.tab-narrow {
+  max-width: 728px;
+  margin: 0 auto;
+}
+.courts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (min-width: 700px) {
+  .courts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .courts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Cards in a row share a height; their buttons line up at the bottom. */
+.courts-grid > .court-card {
+  display: flex;
+  flex-direction: column;
+}
+.courts-grid > .court-card > .court-card-actions {
+  margin-top: auto;
+}
 /* Smart queue: heading above each planned game ("Next game", "Game 2", …). */
 .queue-game-head {
   padding: 10px 2px 4px;
