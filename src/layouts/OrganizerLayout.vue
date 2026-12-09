@@ -66,6 +66,7 @@ const headerTitle = computed(() => {
     return playStore.session.name
   }
   if (String(route.name).startsWith('organizer-tournament')) return 'Tournaments'
+  if (route.name === 'organizer-top-players') return 'Top players'
   return 'Your sessions'
 })
 
