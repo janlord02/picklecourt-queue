@@ -50,6 +50,10 @@ export const playerAction = (id, playerId, action, extra = {}) =>
   api.patch(`/play/sessions/${id}/players/${playerId}`, { action, ...extra }).then(unwrap)
 export const getMyStats = () => api.get('/play/me/stats').then(unwrap)
 export const getOrganizerContext = () => api.get('/play/organizer/context').then(unwrap)
+
+// Top players report: who attended the organizer's sessions most often in
+// a date range (params: from, to, business_id?).
+export const getTopPlayers = (params) => api.get('/play/reports/top-players', { params }).then(unwrap)
 export const getPlayerSummary = (id, playerId) =>
   api.get(`/play/sessions/${id}/players/${playerId}`).then(unwrap)
 

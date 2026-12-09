@@ -15,6 +15,16 @@
         />
       </div>
 
+      <!-- Report: who joins the organizer's sessions most often -->
+      <router-link :to="{ name: 'organizer-top-players' }" class="play-card tournaments-entry tappable q-mb-md">
+        <q-icon name="eva-trending-up-outline" size="22px" color="primary" />
+        <div class="col">
+          <div class="text-weight-bold">Top players</div>
+          <div class="text-caption text-grey-7">Who joins your open play most often</div>
+        </div>
+        <q-icon name="eva-chevron-right-outline" size="18px" class="text-grey-5" />
+      </router-link>
+
       <!-- Tournaments (beta): super admins only until it's released -->
       <router-link
         v-if="isSuperAdmin"

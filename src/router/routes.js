@@ -57,6 +57,11 @@ const routes = [
         component: () => import('pages/organizer/SessionsPage.vue'),
       },
       {
+        path: 'top-players',
+        name: 'organizer-top-players',
+        component: () => import('pages/organizer/TopPlayersPage.vue'),
+      },
+      {
         path: 'sessions/:id',
         name: 'organizer-live',
         component: () => import('pages/organizer/LivePage.vue'),
