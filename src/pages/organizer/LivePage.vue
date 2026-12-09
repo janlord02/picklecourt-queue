@@ -166,7 +166,7 @@
             <div class="col">
               <div class="text-weight-bold">{{ g.display_name }}</div>
               <div class="text-caption text-grey-7">
-                guest<template v-if="g.rating"> · {{ Number(g.rating).toFixed(1) }}</template><template v-if="g.guest_phone"> · {{ g.guest_phone }}</template>
+                guest<template v-if="g.rating"> · {{ formatRating(g.rating) }}</template><template v-if="g.guest_phone"> · {{ g.guest_phone }}</template>
               </div>
             </div>
             <q-btn flat no-caps color="negative" label="Decline" padding="8px 10px" :disable="approvingId === g.id" @click="decideGuest(g, 'reject')" />
@@ -441,7 +441,7 @@
                 <div class="text-caption text-grey-7">
                   {{ player?.games_played }} games
                   <template v-if="player?.rating">
-                    · {{ player.rating.toFixed(1) }}
+                    · {{ formatRating(player.rating) }}
                   </template>
                   <span v-if="partner" class="pair-tag q-ml-xs">
                     <q-icon name="eva-link-outline" />
@@ -535,7 +535,7 @@
                 </div>
                 <div class="text-caption text-grey-7 tnum">
                   {{ player.wins }}–{{ player.losses }} ·
-                  {{ player.rating ? player.rating.toFixed(1) : 'unrated' }}
+                  {{ player.rating ? formatRating(player.rating) : 'unrated' }}
                   <span v-if="player.consecutive_games > 1">
                     · {{ player.consecutive_games }} straight</span
                   >
@@ -773,7 +773,7 @@
                 <div class="text-weight-bold">{{ candidate.display_name }}</div>
                 <div class="text-caption text-grey-7">
                   {{ candidate.games_played }} games
-                  <template v-if="candidate.rating"> · {{ candidate.rating.toFixed(1) }}</template>
+                  <template v-if="candidate.rating"> · {{ formatRating(candidate.rating) }}</template>
                   <GroupChip v-if="candidate.play_group_id" :group="groupById(candidate.play_group_id)" class="q-ml-xs" />
                   <span v-if="partnerNameOf(candidate)" class="pair-tag q-ml-xs">
                     <q-icon name="eva-link-outline" />
@@ -830,7 +830,7 @@
                 <div class="text-weight-bold">{{ cand.display_name }}</div>
                 <div class="text-caption text-grey-7">
                   {{ cand.games_played }} games
-                  <template v-if="cand.rating"> · {{ cand.rating.toFixed(1) }}</template>
+                  <template v-if="cand.rating"> · {{ formatRating(cand.rating) }}</template>
                   <GroupChip v-if="cand.play_group_id" :group="groupById(cand.play_group_id)" class="q-ml-xs" />
                   <span v-if="partnerNameOf(cand)" class="pair-tag q-ml-xs">
                     <q-icon name="eva-link-outline" />
@@ -1165,7 +1165,7 @@
                 Currently locked with {{ partnerNameOf(candidate) }} — selecting re-links them
               </div>
               <div v-else-if="candidate.rating" class="text-caption text-grey-7">
-                {{ candidate.rating.toFixed(1) }}
+                {{ formatRating(candidate.rating) }}
               </div>
             </div>
             <q-icon name="eva-link-outline" size="18px" class="text-grey-5" />
@@ -1309,7 +1309,7 @@ import { usePlaySessionStore } from 'src/stores/playSession'
 import { courtStatusLabel, formatSeconds, resultText, RESULT_MODE_OPTIONS } from 'src/utils/format'
 import { gameHeadingAt } from 'src/utils/queueGames'
 import { FORMAT_OPTIONS } from 'src/utils/formats'
-import { RATING_OPTIONS } from 'src/utils/ratings'
+import { RATING_OPTIONS, formatRating } from 'src/utils/ratings'
 import { isInWinnersPool } from 'src/utils/pairs'
 import { haptic } from 'src/utils/native'
 import CourtTimer from 'src/components/CourtTimer.vue'
@@ -2581,7 +2581,7 @@ async function onPlayerAction({ player, action, extra }) {
           ).value
     $q.dialog({
       title: 'Edit skill level',
-      message: `${player.display_name} · currently ${current != null ? current.toFixed(1) : 'unrated'}. Used for balanced matchmaking from the next match on.`,
+      message: `${player.display_name} · currently ${current != null ? formatRating(current) : 'unrated'}. Used for balanced matchmaking from the next match on.`,
       options: {
         type: 'radio',
         model: closest,
@@ -2593,7 +2593,7 @@ async function onPlayerAction({ player, action, extra }) {
       try {
         await updatePlayerRating(sessionId, player.id, val)
         await refresh()
-        $q.notify({ type: 'positive', message: `${player.display_name} set to ${Number(val).toFixed(1)}` })
+        $q.notify({ type: 'positive', message: `${player.display_name} set to ${formatRating(val)}` })
       } catch (e) {
         notifyError(e, 'Could not update the skill level')
       }
