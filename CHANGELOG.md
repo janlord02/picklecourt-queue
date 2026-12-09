@@ -4,6 +4,18 @@ All notable changes to the PickleCourt Queue (queuing) app. This project isn't
 formally versioned yet (pre-1.0), so entries are grouped by month. Newest
 first.
 
+## 2026-12
+
+- **Top players report** — Sessions → **Top players** ranks who joins the organizer's open play most often: This month, Last month, Last 3 months, This year or a custom range (and a venue filter for organizers with several). Ranked by sessions attended, then games, then wins (ties share a rank; top 3 get gold / silver / bronze), with games, W–L and the last date played. A player counts once per session they checked in to or played in. 👁 hides someone from the ranking — e.g. the organizer or co-hosts who also play — and the rest move up; hidden players are listed with **Show**. The organizer starts hidden ("You" tag). The hidden list is remembered per organizer on the device. **Copy top 10** copies a short list for a group chat. Needs the backend's `GET /play/reports/top-players`.
+
+- **Courts tab: grid on wider screens** — 3 courts per row from 1100px, 2 from 700px (tablets), 1 on phones. The session page can be up to 1240px wide (was 760px); Queue, Players, Board and Recent results stay 728px and centred. Cards in a row share a height with their buttons lined up at the bottom.
+
+- **Unlocked pairs and the leaderboard** — unlocking a pair that already played together asks whether they're ranked now that they play on their own: **Keep off the leaderboard** (default — their pair wins don't push them up) or **Rank them**. No question when they never played together or locked pairs are already ranked. Any player's ⋮ menu has **Leave off the leaderboard** / **Put back on the leaderboard** (e.g. a coach filling in); they keep queuing and playing. The Players tab tags them **Not ranked**, and the Board and the TV's final standings list them under "Left off the leaderboard · not ranked". Needs the backend's `leaderboard_hidden` (run `php artisan migrate`).
+
+- **Skill levels: Low and High** — every level has a Low and a High step: Low Beginner 2.0 · High Beginner 2.25 · Low Novice 2.5 · High Novice 2.75 · … · Low Expert 5.0 · High Expert 5.5+. Used everywhere a level is picked (add player, add group, guest join, Edit skill level). Quarter ratings show exactly (2.75, not 2.8; `formatRating`). Existing ratings don't change — 2.5 now reads "Low Novice".
+
+- **Recent results: Show all** — the Courts tab's Recent results showed only the latest 5; a **Show all (N)** link under the list expands it in place and **Show less** collapses it. Every row keeps its Edit result button.
+
 ## 2026-11
 
 - **Locked pairs rank as one team** — locked pairs are still left out of the winners by default (listed as "Locked pairs · not ranked"); this only changes sessions where the organizer turned on the "Rank locked pairs" option. With it on, a fixed pair took two places (1st Juan, 2nd Pedro — partners), pushing the real 2nd team down. A ranked locked pair now takes one spot together: 1st = Juan 🔗 Pedro, 2nd = Karl 🔗 Paul. Applies to the Board (organizer + player Stats), the TV's final standings and the recap image (team names on two lines on its podium). The player count still counts both partners; your own team is bolded for either partner. A partner who left or isn't ranked keeps a single row. Files: `src/utils/standings.js` (`teamRows`, `teamName`, `playerCount`), `SessionLeaderboard.vue`, `recapImage.js`. Tests: `src/utils/standings.test.js` (`npm test`).
