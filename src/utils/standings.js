@@ -92,7 +92,8 @@ export function unrankedPairs(rows = []) {
   const seen = new Set()
   const out = []
   for (const r of rows || []) {
-    const key = [r.player_id, r.locked_partner_id || 0].sort((a, b) => a - b).join('-')
+    if (!r.locked_partner_id) continue // solo players left off: hiddenPlayers()
+    const key = [r.player_id, r.locked_partner_id].sort((a, b) => a - b).join('-')
     if (seen.has(key)) continue
     seen.add(key)
     out.push({
@@ -104,4 +105,15 @@ export function unrankedPairs(rows = []) {
     })
   }
   return out
+}
+
+/**
+ * Players the organizer left off the leaderboard (e.g. a locked pair that
+ * split up) — from `leaderboard_unranked`, one row each. Locked pairs that
+ * are still together stay in unrankedPairs().
+ */
+export function hiddenPlayers(rows = []) {
+  return (rows || [])
+    .filter((r) => r.leaderboard_hidden && !r.locked_partner_id)
+    .map((r) => ({ key: String(r.player_id), names: r.display_name, wins: r.wins, losses: r.losses, play_group_id: r.play_group_id }))
 }

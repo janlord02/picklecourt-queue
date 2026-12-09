@@ -127,7 +127,12 @@
           <span v-for="p in finalPairs" :key="p.key" class="display-final-unranked-pair">{{ p.names }} <b>{{ p.wins }}–{{ p.losses }}</b></span>
         </div>
 
-        <div v-if="!(state.leaderboard || []).length && !finalPairs.length" class="display-final-empty">
+        <div v-if="finalHidden.length" class="display-final-unranked">
+          <span class="display-final-unranked-label"><q-icon name="eva-eye-off-outline" />Not ranked</span>
+          <span v-for="p in finalHidden" :key="p.key" class="display-final-unranked-pair">{{ p.names }} <b>{{ p.wins }}–{{ p.losses }}</b></span>
+        </div>
+
+        <div v-if="!(state.leaderboard || []).length && !finalPairs.length && !finalHidden.length" class="display-final-empty">
           No games were recorded this session.
         </div>
       </main>
@@ -279,7 +284,7 @@
 
 <script setup>
 import { gameHeadingAt } from 'src/utils/queueGames'
-import { standingsSections, podiumOf, unrankedPairs, gamesLabel } from 'src/utils/standings'
+import { standingsSections, podiumOf, unrankedPairs, hiddenPlayers, gamesLabel } from 'src/utils/standings'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import logoUrl from 'src/assets/logo.png'
@@ -320,6 +325,7 @@ const finalSections = computed(() => {
   })
 })
 const finalPairs = computed(() => unrankedPairs(state.value?.leaderboard_unranked || []))
+const finalHidden = computed(() => hiddenPlayers(state.value?.leaderboard_unranked || []))
 const finalGrouped = computed(() => finalSections.value.length > 1 || !!finalSections.value[0]?.group || !!finalSections.value[0]?.ungrouped)
 let qrDrawn = false
 

@@ -98,6 +98,14 @@ const options = computed(() => {
     caption: props.player?.rating ? `Now ${formatRating(props.player.rating)}` : 'Unrated',
   })
 
+  // Leaderboard: leave a player off the ranking (or put them back) — e.g.
+  // a locked pair that split up after winning games together.
+  if (status !== 'pending_approval') {
+    acts.push(props.player?.leaderboard_hidden
+      ? { action: 'leaderboard_show', label: 'Put back on the leaderboard', icon: 'eva-eye-outline' }
+      : { action: 'leaderboard_hide', label: 'Leave off the leaderboard', icon: 'eva-eye-off-outline', caption: 'Still plays and queues' })
+  }
+
   // Court segregation group (handled by the page).
   if (props.hasGroups && !['checked_out', 'no_show'].includes(status)) {
     acts.push({ action: 'set_group', label: 'Set group…', icon: 'eva-grid-outline' })

@@ -32,3 +32,14 @@ test('by default locked pairs are not winners: listed once as "not ranked"', () 
   const unranked = unrankedPairs([p(1, 'Juan', 2, 'Pedro', 7, 0), p(2, 'Pedro', 1, 'Juan', 7, 0)])
   assert.deepEqual(unranked.map((u) => u.names), ['Juan + Pedro'])
 })
+
+test('players left off the leaderboard list on their own, pairs stay pairs', async () => {
+  const { hiddenPlayers } = await import('./standings.js')
+  const rows = [
+    p(1, 'Juan', 2, 'Pedro', 7, 0), p(2, 'Pedro', 1, 'Juan', 7, 0),
+    { ...p(3, 'Ana', null, null, 3, 1), leaderboard_hidden: true },
+    { ...p(4, 'Ben', null, null, 2, 2), leaderboard_hidden: true },
+  ]
+  assert.deepEqual(unrankedPairs(rows).map((u) => u.names), ['Juan + Pedro'])
+  assert.deepEqual(hiddenPlayers(rows).map((u) => u.names), ['Ana', 'Ben'])
+})
