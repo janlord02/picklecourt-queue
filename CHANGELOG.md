@@ -6,6 +6,8 @@ first.
 
 ## 2026-12
 
+- **TV final standings: more details** — after a session ends, the TV board shows how it's ranked under **Final standings** ("Most wins · then more games · then time on court", or "point difference" for score sessions), win % for every player (podium "15 games · 80% won", a % column in the list), and a tiebreak tag only on players level on wins and games (minutes on court, or point difference like "-8 pts"). The right-hand columns line up. Ratings stay off the public board. `winRate`, `rankingRule`, `tieBreakNote` in `src/utils/standings.js` (+ tests).
+
 - **Top players report** — Sessions → **Top players** ranks who joins the organizer's open play most often: This month, Last month, Last 3 months, This year or a custom range (and a venue filter for organizers with several). Ranked by sessions attended, then games, then wins (ties share a rank; top 3 get gold / silver / bronze), with games, W–L and the last date played. A player counts once per session they checked in to or played in. 👁 hides someone from the ranking — e.g. the organizer or co-hosts who also play — and the rest move up; hidden players are listed with **Show**. The organizer starts hidden ("You" tag). The hidden list is remembered per organizer on the device. **Copy top 10** copies a short list for a group chat. Needs the backend's `GET /play/reports/top-players`.
 
 - **Courts tab: grid on wider screens** — 3 courts per row from 1100px, 2 from 700px (tablets), 1 on phones. The session page can be up to 1240px wide (was 760px); Queue, Players, Board and Recent results stay 728px and centred. Cards in a row share a height with their buttons lined up at the bottom.
