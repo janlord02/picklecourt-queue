@@ -77,6 +77,7 @@
       <!-- Ended: the board becomes the results screen -->
       <main v-if="sessionEnded" class="display-final">
         <div class="display-final-title">Final standings</div>
+        <div v-if="(state.leaderboard || []).length" class="display-final-rule">{{ rankingRule(resultMode) }}</div>
 
         <!-- With court groups: one column per group, each with its own winners. -->
         <div class="display-final-sections" :class="{ 'display-final-sections--grouped': finalGrouped }">
@@ -100,7 +101,8 @@
                 </span>
                 <GroupChip v-if="!finalGrouped && entry.row.play_group_id" :group="groupOf(entry.row.play_group_id)" size="md" dark />
                 <div class="display-podium-record">{{ entry.row.wins }}–{{ entry.row.losses }}</div>
-                <div class="display-podium-games">{{ gamesLabel(entry.row.games_played) }}</div>
+                <div class="display-podium-games">{{ gamesLabel(entry.row.games_played) }} · {{ winRate(entry.row) }} won</div>
+                <div v-if="tieNote(sec, entry.place - 1)" class="display-tie-note">{{ tieNote(sec, entry.place - 1) }}</div>
                 <div class="display-podium-step" :style="{ height: `${entry.step}px` }">
                   {{ entry.place }}
                 </div>
@@ -110,12 +112,16 @@
             <div v-if="sec.rest.length" class="display-final-list">
               <div v-for="(row, i) in sec.rest" :key="row.player_id" class="display-final-row">
                 <span class="display-final-rank">{{ i + (sec.podium ? 4 : 1) }}</span>
-                <span class="display-final-name">{{ row.display_name }}</span>
+                <span class="display-final-name">
+                  {{ row.display_name }}
+                  <span v-if="tieNote(sec, i + (sec.podium ? 3 : 0))" class="display-tie-note display-tie-note--row">{{ tieNote(sec, i + (sec.podium ? 3 : 0)) }}</span>
+                </span>
                 <span v-if="row.locked_partner_name" class="display-pair-tag">
                   <q-icon name="eva-link-outline" />{{ row.locked_partner_name }}
                 </span>
                 <GroupChip v-if="!finalGrouped && row.play_group_id" :group="groupOf(row.play_group_id)" size="md" dark />
                 <span class="display-final-games">{{ gamesLabel(row.games_played) }}</span>
+                <span class="display-final-rate">{{ winRate(row) }}</span>
                 <span class="display-final-record">{{ row.wins }}–{{ row.losses }}</span>
               </div>
             </div>
@@ -284,7 +290,7 @@
 
 <script setup>
 import { gameHeadingAt } from 'src/utils/queueGames'
-import { standingsSections, podiumOf, unrankedPairs, hiddenPlayers, gamesLabel } from 'src/utils/standings'
+import { standingsSections, podiumOf, unrankedPairs, hiddenPlayers, gamesLabel, winRate, rankingRule, tieBreakNote } from 'src/utils/standings'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import logoUrl from 'src/assets/logo.png'
@@ -295,7 +301,7 @@ import DisplayPromo from 'src/components/DisplayPromo.vue'
 import VoiceSettingsSheet from 'src/components/VoiceSettingsSheet.vue'
 import { useAnnouncer, useCallAnnouncer } from 'src/composables/useAnnouncer'
 import { usePlayDisplayRealtime } from 'src/composables/usePlayRealtime'
-import { courtStatusLabel, formatSeconds } from 'src/utils/format'
+import { courtStatusLabel, formatMinutes, formatSeconds } from 'src/utils/format'
 import { isInWinnersPool, isLockedPair } from 'src/utils/pairs'
 import { setKeepScreenOn } from 'src/utils/calledAlert'
 import { joinUrl } from 'src/utils/publicUrl'
@@ -324,6 +330,10 @@ const finalSections = computed(() => {
     return { ...sec, podium, rest: sec.rows.slice(podium ? 3 : 0) }
   })
 })
+// How the final standings are ordered, and the number that split players
+// level on wins and games (point difference or time on court).
+const resultMode = computed(() => state.value?.session?.result_mode || 'win_loss')
+const tieNote = (sec, index) => tieBreakNote(sec.rows, index, resultMode.value, formatMinutes)
 const finalPairs = computed(() => unrankedPairs(state.value?.leaderboard_unranked || []))
 const finalHidden = computed(() => hiddenPlayers(state.value?.leaderboard_unranked || []))
 const finalGrouped = computed(() => finalSections.value.length > 1 || !!finalSections.value[0]?.group || !!finalSections.value[0]?.ungrouped)
@@ -648,6 +658,32 @@ onBeforeUnmount(() => {
   margin-bottom: 26px;
 }
 
+.display-final-rule {
+  text-align: center;
+  color: #8fb5a9;
+  font-size: clamp(12px, 1.2vw, 16px);
+  font-weight: 600;
+  margin: -16px 0 26px;
+}
+
+.display-tie-note {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(199, 240, 0, 0.14);
+  color: #c7f000;
+  font-size: clamp(11px, 1.1vw, 15px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-bottom: 8px;
+}
+
+.display-tie-note--row {
+  margin: 0 0 0 10px;
+  vertical-align: middle;
+}
+
 .display-podium {
   display: flex;
   align-items: flex-end;
@@ -812,7 +848,18 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
+.display-final-rate {
+  width: 3.2em;
+  text-align: right;
+  color: #8fb5a9;
+  font-size: 0.85em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .display-final-record {
+  min-width: 2.7em;
+  text-align: right;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }

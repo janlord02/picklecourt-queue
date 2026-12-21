@@ -117,3 +117,38 @@ export function hiddenPlayers(rows = []) {
     .filter((r) => r.leaderboard_hidden && !r.locked_partner_id)
     .map((r) => ({ key: String(r.player_id), names: r.display_name, wins: r.wins, losses: r.losses, play_group_id: r.play_group_id }))
 }
+
+/** "80%" — share of games won, '' before the first game. */
+export function winRate(row) {
+  const games = Number(row?.games_played) || 0
+  if (!games) return ''
+  return `${Math.round(((Number(row.wins) || 0) / games) * 100)}%`
+}
+
+/**
+ * How the standings are ordered, in the server's order (SessionStateService):
+ * most wins, then more games, then point difference (score sessions) or
+ * time on court (win/loss sessions).
+ */
+export function rankingRule(resultMode) {
+  const last = resultMode === 'score' ? 'point difference' : 'time on court'
+  return `Most wins · then more games · then ${last}`
+}
+
+/**
+ * The tiebreaker that placed this row, but only when it's level with a
+ * neighbour on wins and games (otherwise the record explains the order):
+ * "+12 pts" for score sessions, "42m on court" for win/loss sessions.
+ * `rows` is the whole section, best first; `i` this row's index in it.
+ */
+export function tieBreakNote(rows, i, resultMode, formatMinutes) {
+  const row = rows?.[i]
+  if (!row) return ''
+  const level = (o) => o && o.wins === row.wins && o.games_played === row.games_played
+  if (!level(rows[i - 1]) && !level(rows[i + 1])) return ''
+  if (resultMode === 'score') {
+    const d = Number(row.point_diff) || 0
+    return `${d > 0 ? '+' : ''}${d} pts`
+  }
+  return `${formatMinutes(row.minutes_played)} on court`
+}

@@ -43,3 +43,23 @@ test('players left off the leaderboard list on their own, pairs stay pairs', asy
   assert.deepEqual(unrankedPairs(rows).map((u) => u.names), ['Juan + Pedro'])
   assert.deepEqual(hiddenPlayers(rows).map((u) => u.names), ['Ana', 'Ben'])
 })
+
+test('win rate, ranking rule and tiebreak note', async () => {
+  const { winRate, rankingRule, tieBreakNote } = await import('./standings.js')
+  assert.equal(winRate({ wins: 12, games_played: 15 }), '80%')
+  assert.equal(winRate({ wins: 0, games_played: 0 }), '')
+  assert.equal(rankingRule('score'), 'Most wins · then more games · then point difference')
+  assert.equal(rankingRule('win_loss'), 'Most wins · then more games · then time on court')
+  const mins = (m) => `${m}m`
+  const rows = [
+    { wins: 8, games_played: 13, point_diff: 20, minutes_played: 90 },
+    { wins: 6, games_played: 12, point_diff: 5, minutes_played: 80 },
+    { wins: 6, games_played: 12, point_diff: -3, minutes_played: 78 },
+    { wins: 5, games_played: 15, point_diff: -9, minutes_played: 99 },
+  ]
+  assert.equal(tieBreakNote(rows, 0, 'score', mins), '')
+  assert.equal(tieBreakNote(rows, 1, 'score', mins), '+5 pts')
+  assert.equal(tieBreakNote(rows, 2, 'score', mins), '-3 pts')
+  assert.equal(tieBreakNote(rows, 2, 'win_loss', mins), '78m on court')
+  assert.equal(tieBreakNote(rows, 3, 'win_loss', mins), '')
+})
