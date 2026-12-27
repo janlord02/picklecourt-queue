@@ -131,7 +131,7 @@ export function winRate(row) {
  * time on court (win/loss sessions).
  */
 export function rankingRule(resultMode) {
-  const last = resultMode === 'score' ? 'point difference' : 'time on court'
+  const last = resultMode === 'score' ? 'point difference · then time on court' : 'time on court'
   return `Most wins · then more games · then ${last}`
 }
 
@@ -148,7 +148,10 @@ export function tieBreakNote(rows, i, resultMode, formatMinutes) {
   if (!level(rows[i - 1]) && !level(rows[i + 1])) return ''
   if (resultMode === 'score') {
     const d = Number(row.point_diff) || 0
-    return `${d > 0 ? '+' : ''}${d} pts`
+    const pts = `${d > 0 ? '+' : ''}${d} pts`
+    // Same points too: time on court decided it, so show that as well.
+    const samePts = (o) => level(o) && (Number(o.point_diff) || 0) === d
+    return samePts(rows[i - 1]) || samePts(rows[i + 1]) ? `${pts} · ${formatMinutes(row.minutes_played)} on court` : pts
   }
   return `${formatMinutes(row.minutes_played)} on court`
 }
