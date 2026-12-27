@@ -645,7 +645,52 @@
           </template>
 
           <template v-else>
-            <div class="text-caption text-grey-7 q-mb-md">Enter the final score.</div>
+            <!-- Quick score: pick who won, then tap the losing side's points
+                 (game to 11 / 15 / 21, win by 2). Fills the boxes below;
+                 longer games (12–10…) are typed in. -->
+            <div class="quick-score q-mb-md">
+              <div class="row items-center justify-between q-mb-sm">
+                <div class="text-caption text-grey-7">Pick the winning team</div>
+                <div class="game-to">
+                  <span class="text-caption text-grey-7 q-mr-xs">Game to</span>
+                  <button
+                    v-for="n in GAME_TO_OPTIONS"
+                    :key="n"
+                    type="button"
+                    class="game-to__btn"
+                    :class="{ 'game-to__btn--on': gameTo === n }"
+                    @click="setGameTo(n)"
+                  >{{ n }}</button>
+                </div>
+              </div>
+              <div class="quick-winner">
+                <button
+                  v-for="side in ['A', 'B']"
+                  :key="side"
+                  type="button"
+                  class="quick-winner__btn"
+                  :class="{ 'quick-winner__btn--on': quickWinner === side }"
+                  @click="quickWinner = side"
+                >
+                  <span class="quick-winner__team">Team {{ side }}</span>
+                  <span class="quick-winner__names">{{ teamNames(side === 'A' ? scoringMatch.team_a : scoringMatch.team_b) }}</span>
+                </button>
+              </div>
+              <template v-if="quickWinner">
+                <div class="text-caption text-grey-7 q-mt-md q-mb-sm">Final score</div>
+                <div class="quick-grid">
+                  <button
+                    v-for="pts in loserPoints(gameTo)"
+                    :key="pts"
+                    type="button"
+                    class="quick-grid__btn tnum"
+                    :class="{ 'quick-grid__btn--on': isQuickPicked(pts) }"
+                    @click="pickQuick(pts)"
+                  >{{ gameTo }}–{{ pts }}</button>
+                </div>
+              </template>
+            </div>
+            <div class="text-caption text-grey-7 q-mb-sm">{{ quickWinner ? 'Or type the score' : 'Or type the final score' }}</div>
             <div class="row q-col-gutter-md items-end">
               <!-- mask="##": digits only, two max — fat-finger-proof. Focus
                    selects the current value so typing replaces the 0. -->
@@ -1321,6 +1366,7 @@ import { haptic } from 'src/utils/native'
 import CourtTimer from 'src/components/CourtTimer.vue'
 import AddPlayersSheet from 'src/components/AddPlayersSheet.vue'
 import SkeletonList from 'src/components/SkeletonList.vue'
+import { GAME_TO_OPTIONS, GAME_TO_KEY, normalizeGameTo, loserPoints, quickScore } from 'src/utils/quickScore'
 
 const $q = useQuasar()
 const route = useRoute()
@@ -1390,6 +1436,24 @@ const scoring = ref(false)
 // Score input for this result (score sessions, or a game that has a score).
 const enteringScore = ref(false)
 const pickedSide = ref(null)
+// Quick score: the winning side picked in the sheet, and the game length
+// (remembered on this device).
+const quickWinner = ref(null)
+const gameTo = ref(normalizeGameTo(typeof localStorage !== 'undefined' ? localStorage.getItem(GAME_TO_KEY) : null))
+function setGameTo(n) {
+  gameTo.value = normalizeGameTo(n)
+  try { localStorage.setItem(GAME_TO_KEY, String(gameTo.value)) } catch { /* private mode */ }
+}
+function pickQuick(loser) {
+  const { a, b } = quickScore(quickWinner.value, loser, gameTo.value)
+  scoreA.value = String(a)
+  scoreB.value = String(b)
+}
+function isQuickPicked(loser) {
+  if (!quickWinner.value) return false
+  const { a, b } = quickScore(quickWinner.value, loser, gameTo.value)
+  return scoreA.value === String(a) && scoreB.value === String(b)
+}
 // Session setting: 'win_loss' (default — tap who won) or 'score'.
 const resultMode = computed(() => (playStore.session?.settings?.result_mode === 'score' ? 'score' : 'win_loss'))
 const addDialog = ref(false)
@@ -2480,6 +2544,7 @@ function openScoreDialog(match, isAmend = false) {
   scoringMatch.value = match
   amending.value = isAmend
   pickedSide.value = null
+  quickWinner.value = null
   enteringScore.value = resultMode.value === 'score' || (isAmend && match.team_a_score != null)
   scoreA.value = isAmend ? String(match.team_a_score ?? 0) : '0'
   scoreB.value = isAmend ? String(match.team_b_score ?? 0) : '0'
@@ -2791,6 +2856,19 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 10px;
 }
+/* Quick score */
+.game-to { display: inline-flex; align-items: center; gap: 2px; }
+.game-to__btn { min-width: 36px; height: 30px; border: 1px solid #e2e8f0; background: #fff; border-radius: 8px; font-size: 0.8rem; color: #475569; cursor: pointer; }
+.game-to__btn--on { background: var(--q-primary); border-color: var(--q-primary); color: #fff; font-weight: 600; }
+.quick-winner { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quick-winner__btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; min-height: 56px; border: 1px solid #e2e8f0; background: #fff; border-radius: 10px; text-align: left; cursor: pointer; }
+.quick-winner__btn--on { border-color: var(--q-primary); box-shadow: inset 0 0 0 1px var(--q-primary); background: color-mix(in srgb, var(--q-primary) 6%, #fff); }
+.quick-winner__team { font-size: 0.75rem; color: #64748b; }
+.quick-winner__names { font-size: 0.875rem; font-weight: 600; color: #0f172a; line-height: 1.25; }
+.quick-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.quick-grid__btn { height: 44px; border: 1px solid #e2e8f0; background: #fff; border-radius: 8px; font-size: 0.95rem; font-weight: 600; color: #0f172a; cursor: pointer; }
+.quick-grid__btn--on { background: var(--q-primary); border-color: var(--q-primary); color: #fff; }
+
 .winner-pick {
   display: grid;
   grid-template-columns: auto 1fr auto;
