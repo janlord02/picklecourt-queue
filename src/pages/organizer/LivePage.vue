@@ -1002,7 +1002,7 @@
               />
               <div class="text-caption text-grey-7 q-mt-xs">
                 {{ editForm.result_mode === 'score'
-                  ? 'Enter each final score. Ties on wins go to point difference.'
+                  ? 'Enter each final score. Ties on wins go to point difference, then time played.'
                   : 'Tap the team that won. Ties on wins go to time played.' }}
               </div>
             </div>
